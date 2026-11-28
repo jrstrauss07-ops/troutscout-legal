@@ -1104,7 +1104,7 @@ const io = new IntersectionObserver((entries) => {
     en.target.classList.add("in");
     io.unobserve(en.target);
   });
-}, { threshold: 0.18 });
+}, { threshold: 0, rootMargin: "0px 0px -12% 0px" });  // 2026-11-28: tall sections on phones never reached 18% visible
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
 // Each demo (and the hero cards) only starts once it is actually on screen.
