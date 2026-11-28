@@ -600,15 +600,15 @@ section,footer{overflow-x:clip}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
 .mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
 .mcard:hover{transform:translateY(-4px);border-color:rgba(252,193,3,.45)}
-.mcard .pic{height:250px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#2a2410 0%,var(--card) 70%);display:flex;justify-content:center;padding-top:22px}
-.mcard .pic img{width:62%;height:auto;align-self:flex-start;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:transform .5s}
-.mcard:hover .pic img{transform:translateY(-10px)}
+.mcard .pic{height:440px;background:radial-gradient(ellipse at 50% 100%,#2a2410 0%,var(--card) 70%);display:flex;justify-content:center;align-items:center;padding:22px 16px}
+.mcard .pic img{height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:transform .5s}
+.mcard:hover .pic img{transform:scale(1.03)}
 .mcard .txt{padding:18px 20px 22px}
 .mcard .txt .eyebrow{margin-bottom:6px;color:var(--gold)}
 .mcard h3{font-size:20px;margin-bottom:6px}
 .mcard p{color:var(--gray);font-size:14.5px;margin:0}
 @media (max-width:900px){.mgrid{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.mgrid{grid-template-columns:1fr}.mcard .pic{height:220px}}
+@media (max-width:600px){.mgrid{grid-template-columns:1fr}.mcard .pic{height:480px}}
 </style>
 </head>
 <body>
@@ -699,7 +699,7 @@ section,footer{overflow-x:clip}
     </div>
   </div>
   <div class="wrap pills">
-    <a href="#stockings">Stockings</a><a href="#fish-score">Fish Score</a><a href="#conditions">Conditions</a><a href="#scanner">Scout Scanner</a><a href="#native">Species Map</a><a href="#runs">Runs</a><a href="#flies">Flies</a><a href="#community">Anglers Chat</a><a href="#layers">Map layers</a>
+    <a href="#stockings">Stockings</a><a href="#fish-score">Fish Score</a><a href="#conditions">Conditions</a><a href="#scanner">Scout Scanner</a><a href="#native">Species Map</a><a href="#runs">Runs</a><a href="#flies">Flies</a><a href="#community">Anglers Chat</a><a href="#more">Map layers</a>
   </div>
 </div>
 
@@ -820,37 +820,6 @@ the Little J today?</span></div>
   </div>
 </section>
 <!-- 5. Trout layers (slide 5) -->
-<section id="layers">
-  <div class="wrap reveal">
-    <div class="center"><p class="eyebrow">Map guide</p><h2>Every map layer, explained.</h2>
-    <p class="lead">Turn on any layer from the map&rsquo;s Layers menu. Here&rsquo;s what each one shows, with a real example.</p></div>
-    <div class="lgrid">
-      <div class="lcard"><i style="background:#E8963A"></i><h3>Stocked Waters</h3><p>Streams and lakes the state stocks with hatchery trout, from state stocking reports. Tap a water to see when it was last stocked and with which species.</p><div class="ex"><b>Example</b> A local creek stocked with rainbow and brown trout each spring before opening day.</div></div>
-      <div class="lcard"><i style="background:#FCC103"></i><h3>Stocking Sections</h3><p>The exact stretch of stream where trout are released, traced from the upper and lower limits in the stocking list. Pennsylvania only.</p><div class="ex"><b>Example</b> A creek stocked &ldquo;from the Route 45 bridge downstream to the mouth&rdquo; is drawn along that stretch only.</div></div>
-      <div class="lcard"><i style="background:#1FC9A6"></i><h3>Wild Trout Waters</h3><p>Streams where trout reproduce naturally. The fish were born in the stream, not a hatchery, and can be native or a species introduced long ago.</p><div class="ex"><b>Example</b> A mountain creek full of wild brown trout. Browns came from Europe, but these fish were born in the stream.</div></div>
-      <div class="lcard"><i style="background:#A77CF0"></i><h3>Premier Wild Trout Waters</h3><p>Each state&rsquo;s top wild trout classification, based on how many wild trout a stream holds. Each stream keeps the state&rsquo;s own name for its class.</p><div class="ex"><b>Example</b> Pennsylvania&rsquo;s Class A Wild Trout Streams or Wisconsin&rsquo;s Class I Trout Waters.</div></div>
-      <div class="lcard"><i style="background:#F0508C"></i><h3>Designated Trout Waters</h3><p>Waters a state officially lists as trout water, including wild, stocked and trophy waters. Many come with special rules.</p><div class="ex"><b>Example</b> Colorado&rsquo;s Gold Medal Waters or Montana&rsquo;s Blue Ribbon streams.</div></div>
-      <div class="lcard"><i style="background:#D4A93C"></i><h3>Species Map</h3><p>Which trout, salmon, char and grayling live in each stream and lake, from state agency records and research surveys. Turn on native ranges to see where each species has always lived.</p><div class="ex"><b>Example</b> A Pennsylvania headwater marked for wild brook trout inside the native brook trout range.</div></div>
-      <div class="lcard"><i style="background:#5AB8FF"></i><h3>Stream Gauges</h3><p>Live USGS gauges. Tap one for current flow and gauge height, with a chart of the last few days, to see whether the water is high, low or just right.</p><div class="ex"><b>Example</b> Flow jumps after a storm. Check the gauge before you drive.</div></div>
-      <div class="lcard"><i style="background:#C9A0FF"></i><h3>Special Regulation Waters</h3><p>Stretches with their own rules, such as catch and release, fly fishing only, artificial lures only or delayed harvest. The rule is shown on the stream.</p><div class="ex"><b>Example</b> A delayed-harvest section that is catch and release until June, then opens to harvest.</div></div>
-      <div class="lcard"><i style="background:#38D6E6"></i><h3>Trout Population Surveys</h3><p>State electrofishing surveys showing how many trout live in a stream, how big they grow and how the population has changed. Included with Pro Annual and Lifetime.</p><div class="ex"><b>Example</b> A survey that found 195 lb of wild trout per acre.</div></div>
-      <div class="lcard"><i style="background:#4FC3F7"></i><h3>Steelhead &amp; Salmon Runs</h3><p>Rivers where steelhead, salmon and sea-run trout and char run, by species, with a month slider showing when fish are in the river and when the run peaks.</p><div class="ex"><b>Example</b> A Great Lakes tributary with steelhead from October, peaking in November.</div></div>
-      <div class="lcard"><i style="background:#2BB6A3"></i><h3>Saltwater Migrations</h3><p>Where tarpon, permit, bonefish and striped bass move along the coast through the year, plus flats and artificial reefs.</p><div class="ex"><b>Example</b> Tarpon arriving off southeast Florida in spring and peaking in early summer.</div></div>
-      <div class="lcard"><i style="background:#29C5F6"></i><h3>Alpine Lake Explorer</h3><p>Thousands of high mountain lakes across the West, with elevation, hike and season, plus a 3D view to scout the trail before you go.</p><div class="ex"><b>Example</b> A high Uinta lake that holds cutthroat once the ice is off in July.</div></div>
-      <div class="lcard"><i style="background:#FF9F1C"></i><h3>Hot Spots</h3><p>Top bass, walleye, saltwater and other non-trout waters in every state, each with a live Fish Score for its fish.</p><div class="ex"><b>Example</b> A Florida lake ranked #1 today for largemouth bass.</div></div>
-      <div class="compare">
-        <h3>Wild vs. native trout</h3>
-        <table>
-          <tr><th></th><td><b style="color:#1FC9A6">Wild</b></td><td><b style="color:#7FD17A">Native</b></td></tr>
-          <tr><th>Origin of the fish</th><td>Born in the stream</td><td>Born in the stream</td></tr>
-          <tr><th>Origin of the species</th><td>Native or introduced (for example, wild brown trout)</td><td>Has always lived in the region (for example, native brook trout)</td></tr>
-          <tr><th>Management goal</th><td>Natural reproduction and self-sustaining fisheries</td><td>Protecting original genetics and habitat</td></tr>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="premium">
   <style>
     .plans.three{grid-template-columns:repeat(3,1fr);max-width:1140px}
