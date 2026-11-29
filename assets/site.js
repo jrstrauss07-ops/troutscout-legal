@@ -11,6 +11,11 @@
   var m = new Date().getMonth() + 1;
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var active = function (s, e) { return s <= e ? (m >= s && m <= e) : (m >= s || m <= e); };
+  // County hatch timing (2026-11-28): rows are month positions (1.0 = Jan 1 ... 13.0 = next Jan 1, end exclusive).
+  var now = new Date(), p = m + (now.getDate() - 1) / new Date(now.getFullYear(), m, 0).getDate();
+  var activeP = function (s, e) { return s < e ? (p >= s && p < e) : (p >= s || p < e); };
+  var part = function (x) { x = ((x - 1) % 12 + 12) % 12 + 1; var f = x - Math.floor(x); return (f < 0.34 ? 'early ' : f < 0.67 ? 'mid ' : 'late ') + MON[Math.floor(x) - 1]; };
+  var span = function (s, e) { return (s <= 1 && e >= 13) ? 'Year-round' : part(s) + '–' + part(e - 0.01); };
 
   // Scores: this page's ring and the nearby chips.
   var box = document.querySelector('.score[data-k]');
@@ -53,9 +58,9 @@
     return '<svg viewBox="0 0 60 48" role="img" aria-label="' + esc(name) + ' fly">' + b + HOOK + '</svg>';
   };
   var drawFlies = function (el, rows) {
-    var on = rows.filter(function (h) { return active(h[1], h[2]); });
+    var on = rows.filter(function (h) { return activeP(h[1], h[2]); });
     el.innerHTML = on.length ? on.slice(0, 8).map(function (h) {
-      var when = h[1] === h[2] ? MON[h[1] - 1] : MON[h[1] - 1] + '–' + MON[h[2] - 1];
+      var when = span(h[1], h[2]);
       return '<div class="fly">' + fly(h[0]) + '<b>' + esc(h[0]) + '</b><span>' + (h[3] ? '#' + esc(h[3]) + ' · ' : '') + when + '</span></div>';
     }).join('') : '<p class="none">Few hatches this month - try midges, nymphs and streamers.</p>';
   };
@@ -63,7 +68,11 @@
     try { drawFlies(el, JSON.parse(el.dataset.rows)); } catch (e) {}
   });
   document.querySelectorAll('.flies[data-src]').forEach(function (el) {
-    fetch('/data/hatches/' + el.dataset.src + '.json').then(function (r) { return r.json(); }).then(function (rows) { drawFlies(el, rows); }).catch(function () {});
+    var sh = (+el.dataset.shift || 0) / 30.44;  // this water's own timing shift (days -> months), 2026-11-28
+    var wrap = function (x) { return x >= 13 ? x - 12 : x < 1 ? x + 12 : x; };
+    fetch('/data/hatches/' + el.dataset.src + '.json').then(function (r) { return r.json(); }).then(function (rows) {
+      drawFlies(el, rows.map(function (h) { return (h[1] <= 1 && h[2] >= 13) || !sh ? h : [h[0], wrap(h[1] + sh), wrap(h[2] + sh) || 13, h[3]]; }));
+    }).catch(function () {});
   });
   // Hatch chart page: this month's rows highlighted and first.
   document.querySelectorAll('.hatch').forEach(function (ul) {
@@ -72,26 +81,83 @@
     on.reverse().forEach(function (li) { ul.insertBefore(li, ul.firstChild); });
   });
 
-  // Live flow + water temperature.
+  // Live flow + water temperature (2026-11-29, owner: "show if they are average, low, high - a chart for each with an
+  // average line"). Last 7 days from USGS instantaneous values; "normal for this date" = USGS daily statistics
+  // (25th / 50th / 75th percentile of every year on record for today's date), the classes USGS WaterWatch uses.
   var flow = document.querySelector('.flow[data-site]');
   if (flow) {
-    fetch('https://waterservices.usgs.gov/nwis/iv/?format=json&siteStatus=active&parameterCd=00060,00010&sites=' + flow.dataset.site)
-      .then(function (r) { return r.json(); }).then(function (j) {
-        (j.value.timeSeries || []).forEach(function (t) {
-          var v = t.values[0].value[0]; if (!v) return;
-          var p = t.variable.variableCode[0].value;
-          if (p === '00060') {
-            flow.querySelector('.cfs').textContent = Math.round(+v.value).toLocaleString();
-            flow.querySelector('.when').textContent = 'USGS · ' + new Date(v.dateTime).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-          }
-          if (p === '00010') {
-            var f = Math.round(v.value * 9 / 5 + 32), mk = flow.querySelector('.tmark');
-            flow.querySelector('.tf').textContent = f;
-            mk.style.left = Math.max(0, Math.min(100, (f - 32) / 48 * 100)) + '%'; mk.style.display = 'block';
-            flow.querySelector('.tnote').textContent = f < 45 ? 'Cold - fish slow and deep' : f <= 65 ? 'Prime trout range' : f <= 68 ? 'Warm - fish early and late' : 'Too warm - give trout a break';
-          }
-        });
-      }).catch(function () {});
+    var site = flow.dataset.site.replace(/^USGS-/i, ''), today = new Date();  // DB stores 'USGS-01547200'; NWIS wants the number
+    var ivUrl = 'https://waterservices.usgs.gov/nwis/iv/?format=json&siteStatus=active&parameterCd=00060,00010&period=P7D&sites=' + site;
+    var stUrl = 'https://waterservices.usgs.gov/nwis/stat/?format=rdb&statReportType=daily&statTypeCd=p25,p50,p75&parameterCd=00060,00010&sites=' + site;
+    var stats = {};
+    var parseStats = function (txt) {
+      var rows = txt.split('\n').filter(function (l) { return l && l[0] !== '#'; }), head = (rows[0] || '').split('\t');
+      var c = function (n) { return head.indexOf(n); };
+      rows.slice(2).forEach(function (l) {
+        var f = l.split('\t');
+        if (+f[c('month_nu')] === today.getMonth() + 1 && +f[c('day_nu')] === today.getDate()) {
+          stats[f[c('parameter_cd')]] = { p25: parseFloat(f[c('p25_va')]), p50: parseFloat(f[c('p50_va')]), p75: parseFloat(f[c('p75_va')]), yrs: f[c('count_nu')] };
+        }
+      });
+    };
+    var cls = function (v, s) {
+      if (!s || isNaN(s.p50)) return null;
+      return v < s.p25 ? ['low', 'Below normal'] : v > s.p75 ? ['high', 'Above normal'] : ['norm', 'Normal'];
+    };
+    var chart = function (pts, s) {
+      var W = 320, H = 110, P = 6;
+      var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+      var extra = s && !isNaN(s.p25) ? [s.p25, s.p75] : [];
+      var lo = Math.min.apply(null, ys.concat(extra)), hi = Math.max.apply(null, ys.concat(extra));
+      if (hi === lo) { hi += 1; lo -= 1; }
+      var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+      var x0 = xs[0], x1 = xs[xs.length - 1] > x0 ? xs[xs.length - 1] : x0 + 1;
+      var X = function (t) { return P + (t - x0) / (x1 - x0) * (W - 2 * P); }, Y = function (v) { return H - P - (v - lo) / (hi - lo) * (H - 2 * P); };
+      var d = pts.map(function (p, k) { return (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+      var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" class="spark" role="img" aria-label="Last 7 days">';
+      if (extra.length) {
+        g += '<rect x="' + P + '" y="' + Y(s.p75).toFixed(1) + '" width="' + (W - 2 * P) + '" height="' + Math.max(1, Y(s.p25) - Y(s.p75)).toFixed(1) + '" class="band"/>';
+        g += '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + Y(s.p50).toFixed(1) + '" y2="' + Y(s.p50).toFixed(1) + '" class="avg"/>';
+      }
+      g += '<path d="' + d + '" class="ln"/>';
+      var last = pts[pts.length - 1];
+      return g + '</svg>';  // no end dot: the chart stretches to the card, a circle would turn into an oval
+    };
+    var series = function (t) {
+      var pts = [];
+      (t.values[0].value || []).forEach(function (v, k, a) {
+        if (k % 4 && k !== a.length - 1) return;  // ~hourly from 15-minute data
+        var n = parseFloat(v.value); if (!isNaN(n) && n > -999) pts.push([Date.parse(v.dateTime), n]);
+      });
+      return pts;
+    };
+    Promise.all([
+      fetch(ivUrl).then(function (r) { return r.json(); }),
+      fetch(stUrl).then(function (r) { return r.text(); }).then(parseStats).catch(function () {})
+    ]).then(function (res) {
+      var shown = 0;
+      (res[0].value.timeSeries || []).forEach(function (t) {
+        var p = t.variable.variableCode[0].value, pts = series(t);
+        if (pts.length < 2) return;
+        var card = flow.querySelector(p === '00060' ? '.fcard' : '.tcard'); if (!card) return;
+        var conv = p === '00010' ? function (c) { return c * 9 / 5 + 32; } : function (v) { return v; };
+        var s = stats[p] ? { p25: conv(stats[p].p25), p50: conv(stats[p].p50), p75: conv(stats[p].p75), yrs: stats[p].yrs } : null;
+        var cp = pts.map(function (q) { return [q[0], conv(q[1])]; }), now = cp[cp.length - 1][1];
+        card.querySelector('.val').textContent = p === '00060' ? Math.round(now).toLocaleString() : Math.round(now);
+        var c = cls(now, s), b = card.querySelector('.badge');
+        if (c) { b.textContent = c[1]; b.className = 'badge ' + c[0]; b.style.display = ''; }
+        card.querySelector('.chart').innerHTML = chart(cp, s);
+        card.querySelector('.note').textContent = s && !isNaN(s.p50)
+          ? 'Normal for ' + MON[today.getMonth()] + ' ' + today.getDate() + ': ' + (p === '00060' ? Math.round(s.p50).toLocaleString() + ' cfs' : Math.round(s.p50) + '\u00b0F') + ' (' + s.yrs + ' yrs of records)'
+          : 'Last 7 days \u00b7 no long-term average for this gauge';
+        if (!(s && !isNaN(s.p50))) card.querySelector('.legend').style.display = 'none';
+        if (p === '00010') {
+          card.querySelector('.tip').textContent = now < 45 ? 'Cold - fish slow and deep' : now <= 65 ? 'Prime trout range' : now <= 68 ? 'Warm - fish early and late' : 'Too warm - give trout a break';
+        }
+        card.style.display = ''; shown++;
+      });
+      if (shown) flow.style.display = '';
+    }).catch(function () {});
   }
 
   var find = document.querySelector('.find');
