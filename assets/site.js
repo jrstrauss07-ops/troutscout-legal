@@ -172,9 +172,12 @@
   var ctops = document.querySelector('.ctops');
   if (ctops && st) {
     var names = {};
-    document.querySelectorAll('.poplist a, .cols a').forEach(function (a) {
+    // County pages list their waters in .cols, state pages in .county boxes; both may have the popular list too.
+    document.querySelectorAll('.poplist a, .cols a, .county li a').forEach(function (a) {
       var u = a.getAttribute('href') || '';
-      if (u.indexOf('/streams/' + st + '/') === 0) names[u.split('/').filter(Boolean).pop()] = [a.textContent, u];
+      if (u.indexOf('/streams/' + st + '/') !== 0 || /\/(county|species|all)\//.test(u)) return;
+      var c = a.cloneNode(true); c.querySelectorAll('em, span').forEach(function (x) { x.remove(); });
+      names[u.split('/').filter(Boolean).pop()] = [c.textContent.trim(), u];
     });
     var fresh = {}, d0 = new Date();
     [0, 1].forEach(function (k) { var d = new Date(d0.getTime() - k * 864e5); fresh[MON[d.getMonth()] + ' ' + d.getDate()] = 1; });
@@ -200,8 +203,9 @@
   }
 
   // /streams/ (2026-12-01, owner): pick a state on the map (or in the list under it), then a county, then land on that
-  // county's stream list. Dark like the app's map; the picked state and the county under the pointer glow gold.
-  // Shapes come pre-projected from /data/map/ (build_web_map.py): us.json and one <st>.json per state.
+  // county's stream list. Dark like the app's map, no card around it; drag to pan, wheel / pinch / buttons to zoom.
+  // The picked state and the county under the pointer glow gold. Shapes come pre-projected from /data/map/
+  // (build_web_map.py): us.json and one <st>.json per state.
   var um = document.querySelector('.usmap[data-src]');
   if (um) {
     var base = um.dataset.src, stage = um.querySelector('.um-stage'), nav = um.querySelector('.um-nav'),
@@ -209,9 +213,101 @@
       us = null, stNames = {};
     var GLOW = '<defs><filter id="umGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/>' +
       '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-    var svg = function (vb, inner, label) {
-      return '<svg viewBox="-12 -12 ' + (vb[0] + 24) + ' ' + (vb[1] + 24) + '" role="img" aria-label="' + esc(label) + '">' + GLOW + inner + '</svg>';
+    var ZOOM_UI = '<div class="um-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button>' +
+      '<button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="reset" aria-label="Reset the map">&#8634;</button></div>';
+
+    // ---- pan + zoom: the whole map is one viewBox we move around
+    var view = null, home = null, moved = false;
+    var setView = function () {
+      var s = stage.querySelector('svg');
+      if (s && view) s.setAttribute('viewBox', view.x + ' ' + view.y + ' ' + view.w + ' ' + view.h);
     };
+    var zoomAt = function (f, cx, cy) {  // f > 1 zooms in, around (cx, cy) in map units
+      var w = Math.min(fit ? fit.w : home.w, Math.max(home.w / 14, view.w / f)), k = w / view.w;
+      view = { x: cx - (cx - view.x) * k, y: cy - (cy - view.y) * k, w: w, h: view.h * k };
+      clampView(); setView();
+    };
+    var clampView = function () {  // the map can't be dragged off screen
+      var mx = Math.max(0, (view.w - home.w) / 2), my = Math.max(0, (view.h - home.h) / 2);
+      view.x = Math.min(home.x + home.w - view.w + mx + view.w * 0.25, Math.max(home.x - mx - view.w * 0.25, view.x));
+      view.y = Math.min(home.y + home.h - view.h + my + view.h * 0.25, Math.max(home.y - my - view.h * 0.25, view.y));
+    };
+    var toMap = function (clientX, clientY) {
+      var r = stage.querySelector('svg').getBoundingClientRect();
+      return [view.x + (clientX - r.left) / r.width * view.w, view.y + (clientY - r.top) / r.height * view.h];
+    };
+    var enableZoom = function () {
+      var s = stage.querySelector('svg'); if (!s) return;
+      fitView();
+      var pts = {}, last = null, pinch = null, start = null;
+      s.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        var p = toMap(ev.clientX, ev.clientY);
+        zoomAt(Math.pow(1.0018, -ev.deltaY), p[0], p[1]);
+      }, { passive: false });
+      s.addEventListener('pointerdown', function (ev) {
+        pts[ev.pointerId] = [ev.clientX, ev.clientY];
+        start = start || [ev.clientX, ev.clientY]; moved = false;
+        var ids = Object.keys(pts);
+        if (ids.length === 2) {
+          var a = pts[ids[0]], b = pts[ids[1]];
+          pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), w: view.w };
+        }
+        last = [ev.clientX, ev.clientY];
+      });
+      s.addEventListener('pointermove', function (ev) {
+        if (!pts[ev.pointerId]) return;
+        pts[ev.pointerId] = [ev.clientX, ev.clientY];
+        var ids = Object.keys(pts), r = s.getBoundingClientRect();
+        if (start && Math.hypot(ev.clientX - start[0], ev.clientY - start[1]) > 6) { moved = true; tip.hidden = true; }
+        if (ids.length === 2 && pinch) {
+          var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          var c = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+          zoomAt(view.w / (pinch.w * pinch.d / d), c[0], c[1]);
+        } else if (ids.length === 1 && last && moved) {
+          view.x -= (ev.clientX - last[0]) / r.width * view.w;
+          view.y -= (ev.clientY - last[1]) / r.height * view.h;
+          clampView(); setView();
+          s.classList.add('dragging');
+        }
+        last = [ev.clientX, ev.clientY];
+      });
+      var end = function (ev) {
+        delete pts[ev.pointerId];
+        if (Object.keys(pts).length < 2) pinch = null;
+        if (!Object.keys(pts).length) { start = null; last = null; s.classList.remove('dragging'); }
+        else { var k = Object.keys(pts)[0]; last = pts[k]; }
+      };
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (e) { s.addEventListener(e, end); });
+      // a drag is not a click
+      s.addEventListener('click', function (ev) { if (moved) { ev.stopPropagation(); ev.preventDefault(); moved = false; } }, true);
+      stage.querySelectorAll('.um-zoom button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var z = btn.dataset.z, cx = view.x + view.w / 2, cy = view.y + view.h / 2;
+          if (z === 'in') zoomAt(1.6, cx, cy); else if (z === 'out') zoomAt(1 / 1.6, cx, cy);
+          else fitView();
+        });
+      });
+    };
+    var fit = null;  // the starting view: the whole map, shaped like the stage
+    var fitView = function () {
+      var r = stage.getBoundingClientRect(), A = r.width / Math.max(1, r.height), M = home.w / home.h;
+      var w = M > A ? home.w : home.h * A;
+      // A wide map in a tall phone stage would leave most of it empty: start zoomed in (pinch / buttons to see it all).
+      var f = M > A ? Math.min(1.8, M / A) : 1;
+      w = w / f;
+      var h = w / A;
+      fit = { w: M > A ? home.w : home.h * A };
+      view = { x: home.x + (home.w - w) / 2, y: home.y + (home.h - h) / 2, w: w, h: h };
+      setView();
+    };
+    var svg = function (vb, inner, label) {
+      home = { x: -12, y: -12, w: vb[0] + 24, h: vb[1] + 24 };
+      view = { x: home.x, y: home.y, w: home.w, h: home.h };
+      return '<svg viewBox="' + home.x + ' ' + home.y + ' ' + home.w + ' ' + home.h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(label) + '">' + GLOW + inner + '</svg>' + ZOOM_UI;
+    };
+    window.addEventListener('resize', function () { if (home && stage.querySelector('svg')) fitView(); });
+
     var showTip = function (ev, html) {
       var r = um.getBoundingClientRect();
       tip.innerHTML = html; tip.hidden = false;
@@ -219,7 +315,7 @@
     };
     var wire = function (sel, label, go) {
       stage.querySelectorAll(sel).forEach(function (el) {
-        el.addEventListener('mousemove', function (ev) { showTip(ev, label(el)); });
+        el.addEventListener('mousemove', function (ev) { if (!moved) showTip(ev, label(el)); });
         el.addEventListener('mouseleave', function () { tip.hidden = true; });
         el.addEventListener('click', function () { tip.hidden = true; go(el); });
         el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(el); } });
@@ -246,6 +342,7 @@
         if (s[0] === prev) hot = s;
         return '<path class="s' + (s[3] ? '' : ' off') + '" d="' + s[2] + '" data-st="' + s[0] + '" tabindex="0" role="link" aria-label="' + esc(s[1]) + '"/>';
       }).join('') + (hot ? '<path class="glow" d="' + hot[2] + '"/>' : ''), 'Map of the United States');
+      enableZoom();
       wire('.s', function (el) { return esc(stNames[el.dataset.st]) + '<small>Click to see counties</small>'; },
         function (el) { location.hash = el.dataset.st; });
     };
@@ -259,11 +356,12 @@
       stage.innerHTML = '<p class="muted">Loading ' + esc(nm) + '…</p>';
       fetch(base + code + '.json').then(function (r) { return r.json(); }).then(function (j) {
         if ((location.hash || '').slice(1).toLowerCase() !== code) return;
-        stage.innerHTML = svg(j.vb, '<path class="glow" d="' + j.o + '"/>' + j.c.map(function (c, k) {
+        // counties first, then the state's own outline on top so its border always reads clearly
+        stage.innerHTML = svg(j.vb, j.c.map(function (c, k) {
           return '<path class="c ' + (c[2] ? 'on' : 'off') + '" d="' + c[1] + '" data-k="' + k + '" tabindex="' + (c[2] ? 0 : -1) + '"' +
             (c[2] ? ' role="link" aria-label="' + esc(cname(c)) + '"' : '') + '/>';
-        }).join('') + '<path class="hl" d=""/>', nm + ' counties') +
-          '<div class="um-key"><span><i style="background:#3A4650"></i>Trout water listed</span><span><i style="background:#1B2024"></i>None listed yet</span></div>';
+        }).join('') + '<path class="glow" d="' + j.o + '"/><path class="hl" d=""/>', nm + ' counties');
+        enableZoom();
         var hl = stage.querySelector('.hl');
         var light = function (k) { hl.setAttribute('d', k == null ? '' : j.c[k][1]); };
         wire('.c', function (el) {
@@ -291,12 +389,34 @@
     var last = null;
     var route = function () {
       var code = (location.hash || '').slice(1).toLowerCase();
+      var key = um.querySelector('.um-key');
+      if (key) key.hidden = !(code && stNames[code]);
       if (code && stNames[code]) drawState(code); else drawUS(last);
       if (code && stNames[code]) last = code;
+    };
+    // First look at the US map (2026-12-01, owner): dim it, show a hand tapping it once, then hand the map over -
+    // so visitors know it's interactive. Once per page view, only on the US map.
+    var HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 30V12a4 4 0 0 1 8 0v14l2-.5a4 4 0 0 1 4.6 2.6l.4-.1a4 4 0 0 1 4.8 3l.2-.04' +
+      'a4 4 0 0 1 4.9 3.3L52 44c.8 7-4 14-12 14h-6c-4 0-7-2-9-5l-8-12a4 4 0 0 1 6-5z" fill="#fff" stroke="#0B0D0E" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+    var introDone = false;
+    var playIntro = function () {
+      if (introDone || !stage.querySelector('svg .s')) return;
+      introDone = true;
+      stage.insertAdjacentHTML('beforeend', '<div class="um-intro" aria-hidden="true"><div class="um-tap"><i></i>' + HAND + '</div><b>Pick a state to explore</b></div>');
+      var el = stage.querySelector('.um-intro');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
+    };
+    var watchIntro = function () {
+      if (!('IntersectionObserver' in window)) { playIntro(); return; }
+      var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { io.disconnect(); playIntro(); }
+      }, { threshold: 0.45 });
+      io.observe(stage);
     };
     fetch(base + 'us.json').then(function (r) { return r.json(); }).then(function (j) {
       us = j; j.s.forEach(function (s) { stNames[s[0]] = s[1]; });
       route(); window.addEventListener('hashchange', route);
+      if (!(location.hash || '').slice(1)) watchIntro();
     }).catch(function () { um.style.display = 'none'; });
   }
 })();

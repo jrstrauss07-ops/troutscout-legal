@@ -166,22 +166,45 @@ ul{list-style:none;margin:0;padding:0}
 .um-nav a,.um-nav button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:var(--card2);color:#fff;font:700 13.5px/1.2 inherit;cursor:pointer}
 .um-nav a.go{background:var(--gold);color:#111;border-color:var(--gold)}
 .um-nav a:hover,.um-nav button:hover{text-decoration:none;border-color:var(--gold)}
-.um-stage{background:radial-gradient(120% 90% at 50% 40%,#13171A 0%,#0A0C0D 100%);border:1px solid var(--line);border-radius:18px;padding:10px}
-.um-stage svg{display:block;width:100%;height:auto;max-height:560px;overflow:visible}
-.um-stage path{stroke:#0A0C0D;stroke-width:.9;stroke-linejoin:round;cursor:pointer;transition:fill .15s}
-.um-stage .s{fill:#2B3238}.um-stage .s.off{fill:#1B2024}
+/* No card: the map sits right on the page, big enough to tap, and pans / zooms (2026-12-01, owner). */
+.um-stage{position:relative;height:clamp(380px,70vh,720px);background:radial-gradient(120% 90% at 50% 40%,#13171A 0%,#0A0C0D 100%);border-radius:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.um-stage>p{padding:20px}
+.um-stage svg{display:block;width:100%;height:100%;cursor:grab}.um-stage svg.dragging{cursor:grabbing}
+.um-stage path{stroke-linejoin:round;cursor:pointer;transition:fill .15s;vector-effect:non-scaling-stroke}
+.um-stage .s{fill:#262D33;stroke:#56636D;stroke-width:1.1}.um-stage .s.off{fill:#1A1F23}
 .um-stage .s:hover,.um-stage .s:focus{fill:var(--gold);outline:none}
-.um-stage .c{fill:#1B2024;stroke:#30383E;stroke-width:.7}.um-stage .c.on{fill:#3A4650}
+.um-stage .c{fill:#1A1F23;stroke:#56636D;stroke-width:1}.um-stage .c.on{fill:#33414B}
 .um-stage .c.on:hover,.um-stage .c.on:focus{fill:#5C5130;outline:none}.um-stage .c.off{cursor:default}
-.um-stage .glow{fill:rgba(255,200,61,.06);stroke:var(--gold);stroke-width:2.6;filter:url(#umGlow);pointer-events:none}
+.um-stage .glow{fill:none;stroke:var(--gold);stroke-width:2.6;filter:url(#umGlow);pointer-events:none}
 .um-stage .hl{fill:rgba(255,200,61,.42);stroke:var(--gold);stroke-width:2.4;filter:url(#umGlow);pointer-events:none}
+.um-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.um-zoom button{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(15,18,20,.85);color:#fff;font:800 20px/1 inherit;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.um-zoom button:hover{border-color:var(--gold);color:var(--gold)}
+.um-hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:rgba(255,255,255,.55);pointer-events:none}
+.um-key[hidden]{display:none}
 .um-cty{display:flex;flex-direction:column;gap:8px}.um-cty[hidden]{display:none}.um-cty .lbl{color:var(--gold)}
 .um-cty .chip{padding:7px 12px;font-size:13px}.um-cty .chip:hover,.um-cty .chip:focus{border-color:var(--gold);color:var(--gold);outline:none}
+@media (max-width:560px){.um-stage{margin:0 -16px;height:clamp(380px,66vh,620px)}.um-zoom button{width:44px;height:44px}}
 /* state list: each state's outline beside its name; the state picked on the map is marked */
 .states a{display:flex;align-items:center;gap:10px}
 .states .so{width:34px;height:26px;flex:none}.states .so path{fill:#3A4650;stroke:none;transition:fill .15s}
 .states a:hover .so path,.states a.on .so path{fill:var(--gold)}
 .states a.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(255,200,61,.35);color:var(--gold)}
+/* Most popular streams on phones: the name gets the full line, tags go underneath (2026-12-01, owner) */
+@media (max-width:700px){.poplist li{flex-wrap:wrap;row-gap:4px}.poplist a{flex:1 1 calc(100% - 40px);white-space:normal}
+  .poplist .pills{margin-left:36px;flex-wrap:wrap}}
 .um-tip{position:absolute;pointer-events:none;padding:6px 10px;border-radius:10px;background:#000;border:1px solid rgba(255,200,61,.5);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-130%)}
 .um-tip small{display:block;color:var(--mut);font-weight:600;font-size:11.5px}
 .um-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.um-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* US map intro: dim, one hand tap, then the map (2026-12-01, owner) */
+.um-intro{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,7,8,.62);pointer-events:none;animation:umIntro 2.6s ease forwards}
+.um-intro b{font-size:16px;font-weight:800;color:#fff;letter-spacing:.2px;animation:umRise .5s ease both}
+.um-tap{position:relative;width:76px;height:76px;animation:umHand 2.6s ease forwards}
+.um-tap svg{position:absolute;left:18px;top:14px;width:64px;height:64px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.um-tap i{position:absolute;left:12px;top:0;width:44px;height:44px;margin:-8px 0 0 -6px;border-radius:50%;border:3px solid var(--gold);opacity:0;animation:umRing 2.6s ease forwards}
+@keyframes umIntro{0%{opacity:0}12%{opacity:1}72%{opacity:1}100%{opacity:0}}
+@keyframes umHand{0%{transform:translate(26px,30px)}28%{transform:translate(0,0) scale(1)}40%{transform:translate(0,0) scale(.82)}52%{transform:translate(0,0) scale(1)}100%{transform:translate(0,0)}}
+@keyframes umRing{0%,38%{opacity:0;transform:scale(.4)}44%{opacity:1;transform:scale(.7)}70%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+@keyframes umRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.um-tap,.um-tap i,.um-intro b{animation:none}.um-intro{animation:umIntro 2.6s linear forwards}}
