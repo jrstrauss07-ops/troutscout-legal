@@ -289,12 +289,18 @@
         });
       });
     };
-    var fit = null;  // the starting view: the whole map, shaped like the stage
+    var fit = null, mode = 'us';  // the starting view: the whole map, shaped like the stage
     var fitView = function () {
-      var r = stage.getBoundingClientRect(), A = r.width / Math.max(1, r.height), M = home.w / home.h;
+      var M = home.w / home.h;
+      // A state's county map: size the stage to the state's own shape so the whole state fits the screen (2026-12-01).
+      if (mode === 'state') {
+        var sw = stage.getBoundingClientRect().width;
+        stage.style.height = Math.round(Math.max(300, Math.min(window.innerHeight * 0.72, sw / M))) + 'px';
+      } else stage.style.height = '';
+      var r = stage.getBoundingClientRect(), A = r.width / Math.max(1, r.height);
       var w = M > A ? home.w : home.h * A;
       // A wide map in a tall phone stage would leave most of it empty: start zoomed in (pinch / buttons to see it all).
-      var f = M > A ? Math.min(1.8, M / A) : 1;
+      var f = mode === 'us' && M > A ? Math.min(1.8, M / A) : 1;
       w = w / f;
       var h = w / A;
       fit = { w: M > A ? home.w : home.h * A };
@@ -335,6 +341,7 @@
       });
     });
     var drawUS = function (prev) {
+      mode = 'us';
       title.textContent = 'Pick your state';
       nav.innerHTML = ''; ctyBox.innerHTML = ''; ctyBox.hidden = true; markList(null);
       var hot = null;
@@ -348,6 +355,7 @@
     };
     var cname = function (c) { return c[0] + (/(County|Parish|Borough|Census Area|Municipality|city)$/i.test(c[0]) ? '' : ' County'); };
     var drawState = function (code) {
+      mode = 'state';
       var nm = stNames[code];
       title.textContent = 'Pick your county in ' + nm;
       markList(code);

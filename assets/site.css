@@ -151,13 +151,16 @@ ul{list-style:none;margin:0;padding:0}
 .top-name{color:#fff;font-weight:800;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .top-sub{font-size:12.5px;color:var(--mut);margin-top:3px}
 @media (max-width:640px){.tops-nav .tops-btn{display:none}.top-card{flex-basis:210px}}
-/* County page: most popular streams */
-.pop h2{margin-bottom:2px}.pop .muted{margin:0 0 10px}
-.poplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px 18px;counter-reset:none}
-.poplist li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
-.poplist .rk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card2);color:var(--gold);font-weight:900;font-size:13px}
-.poplist a{color:#fff;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.poplist .pills{margin-left:auto;display:flex;flex:none;gap:4px}.poplist .pills em{margin-left:0}
+/* County + state pages: most popular streams (2026-12-01 v2, owner: tags ran off the card, ranks were indented) */
+.pop h2{margin-bottom:2px}.pop .muted{margin:0 0 12px}
+.poplist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 22px}
+.poplist li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:5px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);min-width:0}
+.poplist .rk{grid-row:1 / span 2;align-self:center;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--card2);color:var(--gold);font-weight:900;font-size:13px}
+.poplist a{grid-column:2;color:#fff;font-weight:800;font-size:15px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.poplist .pills{grid-column:2;display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.poplist .pills:empty{display:none}
+.poplist li:has(.pills:empty) .rk{grid-row:1}
+.poplist .pills em{margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:2px 8px}
 /* /streams/: interactive state -> county map */
 .usmap{display:flex;flex-direction:column;gap:12px;position:relative}
 .um-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -176,7 +179,7 @@ ul{list-style:none;margin:0;padding:0}
 .um-stage .c{fill:#1A1F23;stroke:#56636D;stroke-width:1}.um-stage .c.on{fill:#33414B}
 .um-stage .c.on:hover,.um-stage .c.on:focus{fill:#5C5130;outline:none}.um-stage .c.off{cursor:default}
 .um-stage .glow{fill:none;stroke:var(--gold);stroke-width:2.6;filter:url(#umGlow);pointer-events:none}
-.um-stage .hl{fill:rgba(255,200,61,.42);stroke:var(--gold);stroke-width:2.4;filter:url(#umGlow);pointer-events:none}
+.um-stage .hl{fill:rgba(255,200,61,.38);stroke:none;pointer-events:none}
 .um-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .um-zoom button{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(15,18,20,.85);color:#fff;font:800 20px/1 inherit;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .um-zoom button:hover{border-color:var(--gold);color:var(--gold)}
@@ -190,9 +193,6 @@ ul{list-style:none;margin:0;padding:0}
 .states .so{width:34px;height:26px;flex:none}.states .so path{fill:#3A4650;stroke:none;transition:fill .15s}
 .states a:hover .so path,.states a.on .so path{fill:var(--gold)}
 .states a.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(255,200,61,.35);color:var(--gold)}
-/* Most popular streams on phones: the name gets the full line, tags go underneath (2026-12-01, owner) */
-@media (max-width:700px){.poplist li{flex-wrap:wrap;row-gap:4px}.poplist a{flex:1 1 calc(100% - 40px);white-space:normal}
-  .poplist .pills{margin-left:36px;flex-wrap:wrap}}
 .um-tip{position:absolute;pointer-events:none;padding:6px 10px;border-radius:10px;background:#000;border:1px solid rgba(255,200,61,.5);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-130%)}
 .um-tip small{display:block;color:var(--mut);font-weight:600;font-size:11.5px}
 .um-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.um-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
