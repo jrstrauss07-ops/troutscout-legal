@@ -168,4 +168,135 @@
       s.style.display = [].some.call(s.querySelectorAll('li'), function (l) { return l.style.display !== 'none'; }) ? '' : 'none';
     });
   });
+  // County pages (2026-12-01, owner): today's top Fish Scores in this county, cards like the home page's.
+  var ctops = document.querySelector('.ctops');
+  if (ctops && st) {
+    var names = {};
+    document.querySelectorAll('.poplist a, .cols a').forEach(function (a) {
+      var u = a.getAttribute('href') || '';
+      if (u.indexOf('/streams/' + st + '/') === 0) names[u.split('/').filter(Boolean).pop()] = [a.textContent, u];
+    });
+    var fresh = {}, d0 = new Date();
+    [0, 1].forEach(function (k) { var d = new Date(d0.getTime() - k * 864e5); fresh[MON[d.getMonth()] + ' ' + d.getDate()] = 1; });
+    fetch('/data/scores/' + st + '.json').then(function (r) { return r.json(); }).then(function (j) {
+      var rows = Object.keys(names).filter(function (k) { return j[k] && fresh[j[k][1]]; })
+        .map(function (k) { return [k, j[k][0], j[k][1]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12);
+      if (!rows.length) return;
+      var tb = function (s) { return s >= 70 ? ['var(--good)', 'Great'] : s >= 50 ? ['var(--fair)', 'Fair'] : ['var(--poor)', 'Tough']; };
+      var track = ctops.querySelector('.tops-track');
+      track.innerHTML = rows.map(function (r) {
+        var b = tb(r[1]);
+        return '<a class="top-card" href="' + esc(names[r[0]][1]) + '"><div class="top-ring" style="--p:' + r[1] + ';--c:' + b[0] + '"><span>' + r[1] + '</span></div>' +
+          '<div class="top-meta"><div class="top-name">' + esc(names[r[0]][0]) + '</div><div class="top-sub">' + b[1] + '<br>Scored ' + esc(r[2]) + '</div></div></a>';
+      }).join('');
+      ctops.hidden = false;
+      ctops.querySelectorAll('.tops-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var w = track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 12 : 240;
+          track.scrollBy({ left: +btn.dataset.dir * w });
+        });
+      });
+    }).catch(function () {});
+  }
+
+  // /streams/ (2026-12-01, owner): pick a state on the map (or in the list under it), then a county, then land on that
+  // county's stream list. Dark like the app's map; the picked state and the county under the pointer glow gold.
+  // Shapes come pre-projected from /data/map/ (build_web_map.py): us.json and one <st>.json per state.
+  var um = document.querySelector('.usmap[data-src]');
+  if (um) {
+    var base = um.dataset.src, stage = um.querySelector('.um-stage'), nav = um.querySelector('.um-nav'),
+      title = um.querySelector('.um-title'), tip = um.querySelector('.um-tip'), ctyBox = um.querySelector('.um-cty'),
+      us = null, stNames = {};
+    var GLOW = '<defs><filter id="umGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/>' +
+      '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    var svg = function (vb, inner, label) {
+      return '<svg viewBox="-12 -12 ' + (vb[0] + 24) + ' ' + (vb[1] + 24) + '" role="img" aria-label="' + esc(label) + '">' + GLOW + inner + '</svg>';
+    };
+    var showTip = function (ev, html) {
+      var r = um.getBoundingClientRect();
+      tip.innerHTML = html; tip.hidden = false;
+      tip.style.left = (ev.clientX - r.left) + 'px'; tip.style.top = (ev.clientY - r.top) + 'px';
+    };
+    var wire = function (sel, label, go) {
+      stage.querySelectorAll(sel).forEach(function (el) {
+        el.addEventListener('mousemove', function (ev) { showTip(ev, label(el)); });
+        el.addEventListener('mouseleave', function () { tip.hidden = true; });
+        el.addEventListener('click', function () { tip.hidden = true; go(el); });
+        el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(el); } });
+      });
+    };
+    // The text list of states under the map drives the map too, and shows which state is picked.
+    var listLinks = document.querySelectorAll('.states a[data-st]');
+    var markList = function (code) {
+      listLinks.forEach(function (a) { a.classList.toggle('on', a.dataset.st === code); });
+    };
+    listLinks.forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || !us) return;
+        ev.preventDefault();
+        location.hash = a.dataset.st;
+        um.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    var drawUS = function (prev) {
+      title.textContent = 'Pick your state';
+      nav.innerHTML = ''; ctyBox.innerHTML = ''; ctyBox.hidden = true; markList(null);
+      var hot = null;
+      stage.innerHTML = svg(us.vb, us.s.map(function (s) {
+        if (s[0] === prev) hot = s;
+        return '<path class="s' + (s[3] ? '' : ' off') + '" d="' + s[2] + '" data-st="' + s[0] + '" tabindex="0" role="link" aria-label="' + esc(s[1]) + '"/>';
+      }).join('') + (hot ? '<path class="glow" d="' + hot[2] + '"/>' : ''), 'Map of the United States');
+      wire('.s', function (el) { return esc(stNames[el.dataset.st]) + '<small>Click to see counties</small>'; },
+        function (el) { location.hash = el.dataset.st; });
+    };
+    var cname = function (c) { return c[0] + (/(County|Parish|Borough|Census Area|Municipality|city)$/i.test(c[0]) ? '' : ' County'); };
+    var drawState = function (code) {
+      var nm = stNames[code];
+      title.textContent = 'Pick your county in ' + nm;
+      markList(code);
+      nav.innerHTML = '<button type="button" class="back">&#8249; All states</button><a class="go" href="/streams/' + code + '/">All ' + esc(nm) + ' waters &#8250;</a>';
+      nav.querySelector('.back').addEventListener('click', function () { location.hash = ''; });
+      stage.innerHTML = '<p class="muted">Loading ' + esc(nm) + '…</p>';
+      fetch(base + code + '.json').then(function (r) { return r.json(); }).then(function (j) {
+        if ((location.hash || '').slice(1).toLowerCase() !== code) return;
+        stage.innerHTML = svg(j.vb, '<path class="glow" d="' + j.o + '"/>' + j.c.map(function (c, k) {
+          return '<path class="c ' + (c[2] ? 'on' : 'off') + '" d="' + c[1] + '" data-k="' + k + '" tabindex="' + (c[2] ? 0 : -1) + '"' +
+            (c[2] ? ' role="link" aria-label="' + esc(cname(c)) + '"' : '') + '/>';
+        }).join('') + '<path class="hl" d=""/>', nm + ' counties') +
+          '<div class="um-key"><span><i style="background:#3A4650"></i>Trout water listed</span><span><i style="background:#1B2024"></i>None listed yet</span></div>';
+        var hl = stage.querySelector('.hl');
+        var light = function (k) { hl.setAttribute('d', k == null ? '' : j.c[k][1]); };
+        wire('.c', function (el) {
+          var c = j.c[+el.dataset.k];
+          light(c[2] ? +el.dataset.k : null);
+          return esc(cname(c)) + '<small>' + (c[2] ? (c[3] ? c[3] + ' waters &middot; Click to open' : 'Click to see streams') : 'No trout water listed') + '</small>';
+        }, function (el) { var c = j.c[+el.dataset.k]; if (c[2]) location.href = c[2]; });
+        stage.querySelectorAll('.c.on').forEach(function (el) {
+          el.addEventListener('focus', function () { light(+el.dataset.k); });
+          el.addEventListener('mouseleave', function () { light(null); });
+          el.addEventListener('blur', function () { light(null); });
+        });
+        // The same counties as text: pointing at a name lights its county on the map.
+        var on = j.c.map(function (c, k) { return [c, k]; }).filter(function (x) { return x[0][2]; });
+        ctyBox.innerHTML = on.length ? '<span class="lbl">' + esc(nm) + ' counties with trout water</span><div class="chips">' + on.map(function (x) {
+          return '<a class="chip" href="' + esc(x[0][2]) + '" data-k="' + x[1] + '">' + esc(x[0][0]) + (x[0][3] ? '<em>' + x[0][3] + '</em>' : '') + '</a>';
+        }).join('') + '</div>' : '';
+        ctyBox.hidden = !on.length;
+        ctyBox.querySelectorAll('.chip').forEach(function (a) {
+          ['mouseenter', 'focus'].forEach(function (e) { a.addEventListener(e, function () { light(+a.dataset.k); }); });
+          ['mouseleave', 'blur'].forEach(function (e) { a.addEventListener(e, function () { light(null); }); });
+        });
+      }).catch(function () { stage.innerHTML = '<p class="muted">The map couldn&#39;t load. Choose a state from the list below.</p>'; });
+    };
+    var last = null;
+    var route = function () {
+      var code = (location.hash || '').slice(1).toLowerCase();
+      if (code && stNames[code]) drawState(code); else drawUS(last);
+      if (code && stNames[code]) last = code;
+    };
+    fetch(base + 'us.json').then(function (r) { return r.json(); }).then(function (j) {
+      us = j; j.s.forEach(function (s) { stNames[s[0]] = s[1]; });
+      route(); window.addEventListener('hashchange', route);
+    }).catch(function () { um.style.display = 'none'; });
+  }
 })();

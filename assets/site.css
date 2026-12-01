@@ -126,3 +126,62 @@ ul{list-style:none;margin:0;padding:0}
 .gauge .note{font-size:12px}
 .gauge>b{font-size:32px;font-weight:900;line-height:1.1;margin-top:4px}.gauge>b small{font-size:15px;font-weight:700;color:var(--mut)}
 .spark{height:130px}.spark *{vector-effect:non-scaling-stroke}
+
+/* 2026-12-01 (owner): stream-list tags as solid pills so they stand out from the white names */
+.cols em,.county li a em,.poplist em{font-style:normal;display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5;letter-spacing:.2px;vertical-align:1px;margin-left:6px;background:#FF9F43;color:#1A1206}
+.cols em.wild{background:#B993FF;color:#160C2A}
+.poplist em.des{background:#2EC4A6;color:#04201A}
+.county li a em{margin-left:auto}
+/* County page: today's top Fish Scores (same cards as the home page) */
+.ctops[hidden]{display:none}
+.ctops .eyebrow,.um-head .lbl{margin:0;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.tops-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tops-head h2{font-size:clamp(20px,2.4vw,26px);margin-top:4px}
+.tops-nav{display:flex;gap:8px;align-items:center}
+.tops-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.tops-btn:hover{background:var(--card2)}
+.tops-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 8px;scrollbar-width:none}
+.tops-track::-webkit-scrollbar{display:none}
+.top-card{flex:0 0 232px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:center;transition:transform .2s,border-color .2s}
+.top-card:hover{text-decoration:none;transform:translateY(-2px);border-color:rgba(252,193,3,.5)}
+.top-ring{flex:0 0 54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative}
+.top-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.top-ring span{position:relative}
+.top-meta{min-width:0}
+.top-name{color:#fff;font-weight:800;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.top-sub{font-size:12.5px;color:var(--mut);margin-top:3px}
+@media (max-width:640px){.tops-nav .tops-btn{display:none}.top-card{flex-basis:210px}}
+/* County page: most popular streams */
+.pop h2{margin-bottom:2px}.pop .muted{margin:0 0 10px}
+.poplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px 18px;counter-reset:none}
+.poplist li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+.poplist .rk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card2);color:var(--gold);font-weight:900;font-size:13px}
+.poplist a{color:#fff;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poplist .pills{margin-left:auto;display:flex;flex:none;gap:4px}.poplist .pills em{margin-left:0}
+/* /streams/: interactive state -> county map */
+.usmap{display:flex;flex-direction:column;gap:12px;position:relative}
+.um-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.um-title{font-size:clamp(20px,2.6vw,26px);margin-top:4px}
+.um-nav{display:flex;gap:8px;flex-wrap:wrap}
+.um-nav a,.um-nav button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:var(--card2);color:#fff;font:700 13.5px/1.2 inherit;cursor:pointer}
+.um-nav a.go{background:var(--gold);color:#111;border-color:var(--gold)}
+.um-nav a:hover,.um-nav button:hover{text-decoration:none;border-color:var(--gold)}
+.um-stage{background:radial-gradient(120% 90% at 50% 40%,#13171A 0%,#0A0C0D 100%);border:1px solid var(--line);border-radius:18px;padding:10px}
+.um-stage svg{display:block;width:100%;height:auto;max-height:560px;overflow:visible}
+.um-stage path{stroke:#0A0C0D;stroke-width:.9;stroke-linejoin:round;cursor:pointer;transition:fill .15s}
+.um-stage .s{fill:#2B3238}.um-stage .s.off{fill:#1B2024}
+.um-stage .s:hover,.um-stage .s:focus{fill:var(--gold);outline:none}
+.um-stage .c{fill:#1B2024;stroke:#30383E;stroke-width:.7}.um-stage .c.on{fill:#3A4650}
+.um-stage .c.on:hover,.um-stage .c.on:focus{fill:#5C5130;outline:none}.um-stage .c.off{cursor:default}
+.um-stage .glow{fill:rgba(255,200,61,.06);stroke:var(--gold);stroke-width:2.6;filter:url(#umGlow);pointer-events:none}
+.um-stage .hl{fill:rgba(255,200,61,.42);stroke:var(--gold);stroke-width:2.4;filter:url(#umGlow);pointer-events:none}
+.um-cty{display:flex;flex-direction:column;gap:8px}.um-cty[hidden]{display:none}.um-cty .lbl{color:var(--gold)}
+.um-cty .chip{padding:7px 12px;font-size:13px}.um-cty .chip:hover,.um-cty .chip:focus{border-color:var(--gold);color:var(--gold);outline:none}
+/* state list: each state's outline beside its name; the state picked on the map is marked */
+.states a{display:flex;align-items:center;gap:10px}
+.states .so{width:34px;height:26px;flex:none}.states .so path{fill:#3A4650;stroke:none;transition:fill .15s}
+.states a:hover .so path,.states a.on .so path{fill:var(--gold)}
+.states a.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 18px rgba(255,200,61,.35);color:var(--gold)}
+.um-tip{position:absolute;pointer-events:none;padding:6px 10px;border-radius:10px;background:#000;border:1px solid rgba(255,200,61,.5);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-130%)}
+.um-tip small{display:block;color:var(--mut);font-weight:600;font-size:11.5px}
+.um-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.um-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
