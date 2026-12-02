@@ -254,3 +254,26 @@ ul{list-style:none;margin:0;padding:0}
 /* Stocking history: dates only - which fish is in the app */
 .stock .sp.lk{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:800;font-size:13px}
 .stock .sp.lk svg{width:12px;height:12px}
+/* Species in this water v3 (2026-12-01, owner: cleaner): one inset list - photo + name rows, the locked row
+   reads like the next entry in the list, and a slim outlined button instead of a second gold slab. */
+.species{gap:12px}
+.species .fishes,.species .fishes.two{display:flex;flex-direction:column;gap:0;border-radius:16px;background:var(--card2);overflow:hidden}
+.species .fish{display:grid;grid-template-columns:96px 1fr auto;grid-template-rows:auto auto;column-gap:14px;row-gap:2px;align-items:center;text-align:left;padding:12px 14px;border-radius:0;background:none}
+.species .fish+.fish{border-top:1px solid var(--line)}
+.species .fish .ph{grid-row:1 / span 2;width:96px;height:40px}
+.species .fish img{height:40px}
+.species .fish .ph i{top:50%;height:16px}
+.species .fish>b{grid-column:2;align-self:end;font-size:15px}
+.species .fish>span{grid-column:2;align-self:start;font-size:12px}
+.species .fish.lock{border:0;border-top:1px solid var(--line)}
+.species .fish.lock::after{content:"\203A";grid-column:3;grid-row:1 / span 2;color:var(--gold);font-size:22px;font-weight:700;line-height:1}
+.species .fish.lock .ph,.species .sp-lock .ph{height:40px}
+.species .sil{background-size:contain;opacity:.8}
+.species .q{width:20px;height:20px;font-size:12px;line-height:20px;box-shadow:0 0 0 4px rgba(255,200,61,.16)}
+.species .fish.lock>span{color:var(--mut)}
+.species .sp-lock{border:0;padding:12px 14px;gap:14px}
+.species .sp-lock .ph{width:96px}
+.species .sp-lock b{font-size:14.5px}
+.species .sp-get{background:transparent;color:var(--gold);border:1px solid rgba(255,200,61,.45);padding:10px 14px;font-size:14px;font-weight:800;border-radius:12px}
+.species .sp-get:hover{background:rgba(255,200,61,.08);filter:none}
+.species .sp-get i{filter:none;background:none;width:0}
