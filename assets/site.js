@@ -292,16 +292,12 @@
     var fit = null, mode = 'us';  // the starting view: the whole map, shaped like the stage
     var fitView = function () {
       var M = home.w / home.h;
-      // A state's county map: size the stage to the state's own shape so the whole state fits the screen (2026-12-01).
-      if (mode === 'state') {
-        var sw = stage.getBoundingClientRect().width;
-        stage.style.height = Math.round(Math.max(300, Math.min(window.innerHeight * 0.72, sw / M))) + 'px';
-      } else stage.style.height = '';
+      // Size the stage to the map's own shape so the whole map (the US, or a state's counties) fits the screen
+      // with nothing cut off; pinch / buttons zoom in from there (2026-12-01).
+      var sw = stage.getBoundingClientRect().width;
+      stage.style.height = Math.round(Math.max(mode === 'state' ? 300 : 0, Math.min(window.innerHeight * 0.72, sw / M))) + 'px';
       var r = stage.getBoundingClientRect(), A = r.width / Math.max(1, r.height);
       var w = M > A ? home.w : home.h * A;
-      // A wide map in a tall phone stage would leave most of it empty: start zoomed in (pinch / buttons to see it all).
-      var f = mode === 'us' && M > A ? Math.min(1.8, M / A) : 1;
-      w = w / f;
       var h = w / A;
       fit = { w: M > A ? home.w : home.h * A };
       view = { x: home.x + (home.w - w) / 2, y: home.y + (home.h - h) / 2, w: w, h: h };
