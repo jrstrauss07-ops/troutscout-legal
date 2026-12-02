@@ -176,10 +176,11 @@ ul{list-style:none;margin:0;padding:0}
 .um-stage path{stroke-linejoin:round;cursor:pointer;transition:fill .15s;vector-effect:non-scaling-stroke}
 .um-stage .s{fill:#262D33;stroke:#56636D;stroke-width:1.1}.um-stage .s.off{fill:#1A1F23}
 .um-stage .s:hover,.um-stage .s:focus{fill:var(--gold);outline:none}
-.um-stage .c{fill:#1A1F23;stroke:#56636D;stroke-width:1}.um-stage .c.on{fill:#33414B}
-.um-stage .c.on:hover,.um-stage .c.on:focus{fill:#5C5130;outline:none}.um-stage .c.off{cursor:default}
+.um-stage .c,.um-stage .c.on,.um-stage .c.off{fill:#262D33;stroke:#56636D;stroke-width:1}
+.um-stage .c:focus{outline:none}.um-stage .c.off{cursor:default}
 .um-stage .glow{fill:none;stroke:var(--gold);stroke-width:2.6;filter:url(#umGlow);pointer-events:none}
-.um-stage .hl{fill:rgba(255,200,61,.38);stroke:none;pointer-events:none}
+.um-stage .hl{fill:none;stroke:none;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.um-stage .hl{fill:rgba(255,200,61,.22)}}
 .um-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .um-zoom button{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(15,18,20,.85);color:#fff;font:800 20px/1 inherit;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .um-zoom button:hover{border-color:var(--gold);color:var(--gold)}
