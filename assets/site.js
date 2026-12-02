@@ -424,3 +424,65 @@
     }).catch(function () { um.style.display = 'none'; });
   }
 })();
+
+/* App teaser (2026-12-01, owner: "create a way to get users to want to click the app"). On a water page
+   (stream / lake): an "Only in the app" panel of locked previews right under the score + species row, and a
+   slim sticky bar at the bottom of the phone screen. Previews are blurred decoration, never real data. */
+(function () {
+  var duo = document.querySelector('main .duo');
+  var h1 = document.querySelector('.hero h1');
+  if (!duo || !h1) return;
+  var name = h1.textContent.trim();
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var link = document.querySelector('a.appbtn[href], a.sp-get[href]');
+  var href = link ? link.getAttribute('href') : '/';
+  var live = !!document.querySelector('a.appbtn[href]');
+  var stocked = !!document.querySelector('ul.stock') || /stocked/i.test((document.querySelector('.tags') || {}).textContent || '');
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z" fill="currentColor"/></svg>';
+  var bars = '';
+  for (var i = 0; i < 14; i++) bars += '<i style="height:' + (22 + Math.round(70 * Math.abs(Math.sin(i * 0.55 + name.length)))) + '%"></i>';
+  var tile = function (cls, title, sub, art) {
+    return '<a class="ut ' + cls + '" href="' + esc(href) + '"><div class="art" aria-hidden="true">' + art + '</div>' +
+      '<span class="lk">' + LOCK + '</span><b>' + title + '</b><small>' + sub + '</small></a>';
+  };
+  var tiles = [
+    tile('t-time', 'Best time to fish today', 'Hour-by-hour Fish Score', '<div class="bars">' + bars + '</div>'),
+    stocked
+      ? tile('t-stock', 'Next stocking', 'Get an alert the day it’s stocked', '<div class="bell"><span>••• ••, 2027</span><span>••••• · •••••••</span></div>')
+      : tile('t-survey', 'Trout population', 'How many trout live here', '<div class="bell"><span>•• lb / acre</span><span>••• trout per mile</span></div>'),
+    tile('t-map', 'Species Map', 'Every fish documented here', '<div class="lines"><i></i><i></i><i></i></div>'),
+    tile('t-3d', '3D view & trip plan', 'Fly over the water, plan the day', '<div class="terrain"></div>')
+  ];
+  duo.insertAdjacentHTML('afterend',
+    '<section class="unlock"><div class="uh"><span class="lbl">Only in the TroutScout app</span>' +
+    '<h2>See everything on ' + esc(name) + '</h2></div><div class="ug">' + tiles.join('') + '</div></section>');
+
+  // Sticky bar: shows once the score row has scrolled away, hides over the page's own app sections.
+  var dismissed = false;
+  try { dismissed = sessionStorage.getItem('ts-bar') === '1'; } catch (e) {}
+  if (dismissed || !('IntersectionObserver' in window)) return;
+  document.body.insertAdjacentHTML('beforeend',
+    '<div class="appbar" role="complementary" aria-label="Get the app"><img src="/assets/icon-64.png" alt="" width="40" height="40">' +
+    '<div class="ab-t"><b>' + esc(name) + '</b><small>Score · species · alerts in TroutScout</small></div>' +
+    '<a class="ab-go" href="' + esc(href) + '">' + (live ? 'Get' : 'Soon') + '</a>' +
+    '<button class="ab-x" type="button" aria-label="Close">×</button></div>');
+  var bar = document.querySelector('.appbar');
+  var past = false, inView = [];
+  var sync = function () { bar.classList.toggle('on', past && inView.length === 0); };
+  new IntersectionObserver(function (es) {
+    past = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; sync();
+  }).observe(duo);
+  var watch = new IntersectionObserver(function (es) {
+    es.forEach(function (x) {
+      var k = inView.indexOf(x.target);
+      if (x.isIntersecting && k < 0) inView.push(x.target);
+      if (!x.isIntersecting && k >= 0) inView.splice(k, 1);
+    });
+    sync();
+  });
+  document.querySelectorAll('.unlock, .cta, .foot').forEach(function (el) { watch.observe(el); });
+  bar.querySelector('.ab-x').addEventListener('click', function () {
+    bar.parentNode.removeChild(bar);
+    try { sessionStorage.setItem('ts-bar', '1'); } catch (e) {}
+  });
+})();
