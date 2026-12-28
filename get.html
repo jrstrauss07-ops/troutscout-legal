@@ -17,20 +17,29 @@
 html,body{margin:0;background:#0B0B0C;color:#F3F1EA}
 body{min-height:100vh;min-height:100svh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;overflow-x:hidden;
 background:linear-gradient(rgba(6,8,7,.45),rgba(6,8,7,.82) 60%,#0B0B0C),url(/assets/get/forest.webp) center top/cover no-repeat #0B0B0C}
-main{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100svh;padding:36px 24px 28px;display:flex;flex-direction:column;align-items:center;text-align:center}
+main{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100svh;padding:36px 16px 28px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .logo{width:min(250px,70%);height:auto}
 h1{margin:26px 0 0;font-size:clamp(30px,10.2vw,48px);line-height:1.04;letter-spacing:-.03em;font-weight:900}
 h1 span{color:#FCC103;display:block}
-.fish{position:relative;width:100%;height:clamp(180px,52vw,236px);margin:14px 0 10px}
+.fish{position:relative;width:100%;height:clamp(190px,58vw,250px);margin:auto 0 20px}
 .fish img{position:absolute;width:80%;height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
 .brown{right:-14%;top:0}.brook{left:-14%;bottom:0}
-.stores{width:100%;display:grid;gap:14px}
+.stores{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .store{display:block;border-radius:16px;line-height:0;position:relative}
-.store img{width:min(300px,88%);height:auto}
+.store img{width:100%;height:auto}
+.hand{position:absolute;left:80%;top:62%;width:46px;height:54px;margin-left:-19px;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55));transform-origin:19px 0;animation:hand 5.2s .7s ease-in-out both}
+.ring{position:absolute;left:80%;top:64%;width:64px;height:64px;margin:-32px 0 0 -32px;border:3px solid #FCC103;border-radius:50%;opacity:0;pointer-events:none;animation:ring 1.5s 1.75s ease-out 3}
+.tap img{animation:press 1.5s 1.45s ease-in-out 3}
+@keyframes hand{0%{opacity:0;transform:translate(46px,70px)}10%{opacity:1}
+17%{transform:translate(0,6px)}21%{transform:translate(0,0) scale(.86)}26%,45%{transform:translate(0,6px)}
+50%{transform:translate(0,0) scale(.86)}55%,74%{transform:translate(0,6px)}79%{transform:translate(0,0) scale(.86)}84%{opacity:1;transform:translate(0,6px)}100%{opacity:0;transform:translate(20px,46px)}}
+@keyframes ring{0%{opacity:.95;transform:scale(.25)}55%,100%{opacity:0;transform:scale(1.35)}}
+@keyframes press{0%,14%,40%,100%{transform:none}22%{transform:scale(.95)}}
+@media (prefers-reduced-motion:reduce){.hand,.ring,.tap img{animation:none}}
 a.store{transition:transform .15s}a.store:active{transform:scale(.97)}
 a.store:focus-visible{outline:3px solid #FCC103;outline-offset:4px}
 .soon img{opacity:.4}
-.soon b{display:block;margin-top:10px;font-size:15px;line-height:1.3;font-weight:600;color:#FCC103}
+.soon b{display:block;margin-top:8px;font-size:14px;line-height:1.3;font-weight:600;color:#FCC103}
 ul{list-style:none;display:flex;justify-content:center;white-space:nowrap;gap:clamp(4px,1.4vw,8px);margin:26px 0 0;padding:0}
 li{border:1.5px solid #FCC103;border-radius:99px;padding:6px clamp(6px,2vw,13px);color:#FCC103;font-weight:700;font-size:clamp(11px,3.1vw,14px);background:rgba(12,15,17,.8)}
 footer{margin-top:auto;padding-top:28px;font-size:14px;color:rgba(255,255,255,.66)}
@@ -43,9 +52,9 @@ footer a{color:inherit;display:inline-block;padding:8px 6px}
 <h1>Find More Trout. <span>Fish Smarter.</span></h1>
 <div class="fish" aria-hidden="true"><img class="brown" src="/assets/get/brown.webp" alt="" width="900" height="308"><img class="brook" src="/assets/get/brook.webp" alt="" width="900" height="340"></div>
 <div class="stores">
-<a class="store" href="https://apps.apple.com/us/app/troutscout-fishing-forecasts/id6811968545"><img src="/assets/get/appstore.webp" alt="Download on the App Store" width="640" height="214"></a>
+<a class="store tap" href="https://apps.apple.com/us/app/troutscout-fishing-forecasts/id6811968545"><img src="/assets/get/appstore.webp" alt="Download on the App Store" width="640" height="214"><i class="ring" aria-hidden="true"></i><svg class="hand" viewBox="0 0 46 54" aria-hidden="true"><defs><g id="h"><rect x="14" y="2" width="10" height="34" rx="5"/><rect x="22.5" y="19" width="8.5" height="18" rx="4.2"/><rect x="29.5" y="21" width="8.5" height="18" rx="4.2"/><rect x="36" y="24" width="7.5" height="16" rx="3.7"/><path d="M14 27 9.8 23.6a4 4 0 0 0-5.6 5.6L13.5 43c3.2 5.6 7.2 9 13.500 9 10 0 16.500-6 16.500-15V31H14z"/></g></defs><use href="#h" fill="#111" stroke="#111" stroke-width="3.6" stroke-linejoin="round"/><use href="#h" fill="#fff"/><path d="M23.300 25v8M30.300 26v7M37 28v6" stroke="#b9b9b9" stroke-width="1.300" stroke-linecap="round" fill="none"/></svg></a>
 <!-- Google Play: when the listing is live, change this div to <a class="store" href="https://play.google.com/store/apps/details?id=com.jrstrauss.paflyfishing"> and remove the <b> line -->
-<div class="store soon"><img src="/assets/get/googleplay.webp" alt="Google Play, coming soon" width="640" height="214"><b>Android: coming soon</b></div>
+<div class="store soon"><img src="/assets/get/googleplay.webp" alt="Google Play, coming soon" width="640" height="214"><b>Coming soon</b></div>
 </div>
 <ul><li>Stockings</li><li>Wild Trout</li><li>Stream Flows</li><li>Hatches</li></ul>
 <footer><a href="/">troutscout.app</a> <a href="https://www.instagram.com/troutscoutapp/">Instagram</a> <a href="/privacy/">Privacy</a></footer>
