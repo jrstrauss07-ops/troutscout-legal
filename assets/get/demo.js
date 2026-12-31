@@ -1,5 +1,15 @@
 // Phone demo on /, /get and /qr: Scout Scanner's filters and cards lift off the phone (a see-through
 // layer that starts POP seconds into tour.mp4), and the video rests while it is off screen.
+// The tap hint and the "Get the app" button point at the visitor's own store.
+(function(){
+var u=navigator.userAgent,an=/Android/i.test(u),ip=/iPhone|iPod|iPad/.test(u),
+b=document.querySelector('.download-button'),
+g=document.querySelector('a.store[href*="play.google"],a.gd-store[href*="play.google"]'),
+t=document.querySelector('a.store.tap,a.gd-store.gd-tap');
+if(b&&(an||ip))b.href=an?'https://play.google.com/store/apps/details?id=com.jrstrauss.paflyfishing':'https://apps.apple.com/us/app/troutscout-fishing-forecasts/id6811968545';
+if(an&&g&&t){var c=t.classList.contains('tap')?'tap':'gd-tap';
+[].slice.call(t.querySelectorAll('i,svg')).forEach(function(x){g.appendChild(x)});t.classList.remove(c);g.classList.add(c)}
+})();
 (function(){
 var v=document.querySelector('[data-demo] video'),box=document.querySelector('[data-pops]');
 if(!v||!box)return;

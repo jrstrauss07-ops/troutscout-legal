@@ -3,6 +3,23 @@
    - "Hatching now": this month's hatches as drawn fly cards (same family/colour idea as the app's My Fly Box)
    - the nearest USGS gauge's live flow and water temperature, straight from USGS
    - hatch-chart highlight and the state page's search box */
+// Store buttons (2026-12-31, Google Play launch): Android goes to Google Play, iPhone to the App Store,
+// computers see both. The HTML itself only holds the App Store link.
+(function () {
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.jrstrauss.paflyfishing', ua = navigator.userAgent;
+  var android = /Android/i.test(ua), apple = /iPhone|iPod|iPad/.test(ua);
+  if (apple) return;
+  var toPlay = function (a) {
+    a.href = PLAY; a.classList.add('play');
+    var t = a.querySelector('span'); if (t) t.innerHTML = '<small>Get it on</small>Google Play';
+  };
+  document.querySelectorAll('a.appbtn').forEach(function (a) {
+    if (android) { toPlay(a); return; }
+    var g = a.cloneNode(true), w = document.createElement('div');
+    toPlay(g); w.className = 'appbtns'; a.parentNode.insertBefore(w, a); w.appendChild(a); w.appendChild(g);
+  });
+  document.querySelectorAll('a.sp-get').forEach(function (a) { a.href = android ? PLAY : '/get'; });
+})();
 (function () {
   var st = document.body.dataset.st;
   var BAND = function (s) { return s >= 70 ? 'good' : s >= 50 ? 'fair' : 'poor'; };
